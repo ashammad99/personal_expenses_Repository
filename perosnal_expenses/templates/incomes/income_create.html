@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Create Income{% endblock %}
+{% block active_create_income %}active{% endblock %}
+
+{% block main_content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <h4 class="mb-1"><i class="bi bi-plus-circle"></i> Create Income</h4>
+    <p class="mb-0 opacity-75">Record a new income entry</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cash-stack"></i> Income Details
+            </div>
+            <div class="card-body p-4">
+
+                <form method="post" action="{% url 'income_store' %}">
+                    {% csrf_token %}
+
+                    <!-- Income Amount
+                         Laravel field name: 'income'
+                         Django field name:  'income_amount' -->
+                    <div class="mb-3">
+                        <label for="income_amount" class="form-label fw-semibold">
+                            Income Amount <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number"
+                                   class="form-control {% if errors.income_amount %}is-invalid{% endif %}"
+                                   id="income_amount"
+                                   name="income_amount"
+                                   value="{{ form_data.income_amount|default:'' }}"
+                                   placeholder="0.00"
+                                   step="0.01"
+                                   min="0.01"
+                                   autofocus>
+                            {% if errors.income_amount %}
+                                <div class="invalid-feedback">{{ errors.income_amount }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Date
+                         Laravel had no date field — added for Django model -->
+                    <div class="mb-4">
+                        <label for="income_date" class="form-label fw-semibold">
+                            Date <span class="text-danger">*</span>
+                        </label>
+                        <input type="date"
+                               class="form-control {% if errors.income_date %}is-invalid{% endif %}"
+                               id="income_date"
+                               name="income_date"
+                               value="{{ form_data.income_date|default:'' }}">
+                        {% if errors.income_date %}
+                            <div class="invalid-feedback">{{ errors.income_date }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Submit
+                        </button>
+                        <a href="{% url 'income_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

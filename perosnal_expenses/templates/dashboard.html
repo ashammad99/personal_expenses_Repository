@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block active_dashboard %}active{% endblock %}
+
+{% block main_content %}
+
+<div class="page-header">
+    <h4 class="mb-1"><i class="bi bi-speedometer2"></i> Welcome, {{ user_name }}</h4>
+    <p class="mb-0 opacity-75">Here's your financial overview</p>
+</div>
+
+<!-- Summary Cards — match Laravel: $income, $expenses, remaining, spent % -->
+<div class="row mb-4 g-3">
+
+    <div class="col-md-3">
+        <div class="card border-0 h-100" style="border-left: 4px solid #27ae60 !important;">
+            <div class="card-body text-center">
+                <h6 class="text-success mb-2">💰 Monthly Income</h6>
+                <h4 class="fw-bold mb-0">${{ income|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 h-100" style="border-left: 4px solid #e74c3c !important;">
+            <div class="card-body text-center">
+                <h6 class="text-danger mb-2">💸 Total Expenses</h6>
+                <h4 class="fw-bold mb-0">${{ expenses|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 h-100" style="border-left: 4px solid #3498db !important;">
+            <div class="card-body text-center">
+                <h6 class="text-primary mb-2">✅ Remaining</h6>
+                <h4 class="fw-bold mb-0">${{ remaining|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 h-100" style="border-left: 4px solid #f39c12 !important;">
+            <div class="card-body text-center">
+                <h6 class="text-warning mb-2">📊 Spent %</h6>
+                <h4 class="fw-bold mb-0">{{ spent_percent }}%</h4>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Pie Chart — match Laravel: $chartLabels, $chartData -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart"></i> Expenses by Category
+            </div>
+            <div class="card-body">
+                {% if chart_labels %}
+                    <div style="max-width: 380px; margin: auto;">
+                        <canvas id="expensesPie"></canvas>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted py-4">
+                        <i class="bi bi-pie-chart" style="font-size: 2rem;"></i><br>
+                        No expenses recorded yet
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Expenses — match Laravel: $recentExpenses -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history"></i> Recent Expenses</span>
+                <a href="{% url 'expense_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Note</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in recent_expenses %}
+                            <tr>
+                                <td class="fw-semibold text-danger">
+                                    ${{ expense.expense_amount|floatformat:2 }}
+                                </td>
+                                <td>
+                                    <span class="badge-category">
+                                        {{ expense.category.cat_name|default:"—" }}
+                                    </span>
+                                </td>
+                                <td class="text-muted">{{ expense.note|default:"-" }}</td>
+                                <td class="text-muted">{{ expense.expense_date|date:"Y-m-d" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted py-4">No recent expenses found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions — match Laravel: expenses.create, incomes.create -->
+<div class="row">
+    <div class="col-12 text-center">
+        <a href="{% url 'create_expense' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus-lg"></i> Add Expense
+        </a>
+        <a href="{% url 'create_income' %}" class="btn btn-success">
+            <i class="bi bi-plus-lg"></i> Add Income
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block JS_content %}
+{% if chart_labels %}
+<script>
+    // Match Laravel: json_encode($chartLabels), json_encode($chartData)
+    const ctx = document.getElementById('expensesPie').getContext('2d');
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                data: {{ chart_data|safe }},
+                backgroundColor: [
+                    '#f87171', '#facc15', '#34d399', '#60a5fa',
+                    '#a78bfa', '#f472b6', '#fb923c', '#4ade80'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 20, font: { size: 13 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const val = context.parsed;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const pct = Math.round(val / total * 100);
+                            return ` $${val.toFixed(2)} (${pct}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

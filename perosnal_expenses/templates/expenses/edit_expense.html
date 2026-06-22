@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Edit Expense{% endblock %}
+{% block active_expense_list %}active{% endblock %}
+
+{% block main_content %}
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-1"><i class="bi bi-pencil"></i> Edit Expense</h4>
+        <p class="mb-0 opacity-75">
+            Editing ${{ expense.expense_amount|floatformat:2 }}
+            — {{ expense.expense_date|date:"M d, Y" }}
+        </p>
+    </div>
+    <a href="{% url 'expense_list' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Back to Expenses
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <!-- Edit Form -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cash-coin"></i> Expense Details
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'edit_expense' expense.id %}">
+                    {% csrf_token %}
+
+                    <!-- Amount -->
+                    <div class="mb-3">
+                        <label for="expense_amount" class="form-label fw-semibold">
+                            Amount <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number"
+                                   class="form-control {% if errors.expense_amount %}is-invalid{% endif %}"
+                                   id="expense_amount"
+                                   name="expense_amount"
+                                   value="{{ expense.expense_amount }}"
+                                   step="0.01"
+                                   min="0.01"
+                                   placeholder="0.00">
+                            {% if errors.expense_amount %}
+                                <div class="invalid-feedback">{{ errors.expense_amount }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="mb-3">
+                        <label for="category" class="form-label fw-semibold">
+                            Category <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select {% if errors.category %}is-invalid{% endif %}"
+                                id="category"
+                                name="category">
+                            <option value="">-- Select a category --</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}"
+                                    {% if expense.category.id == cat.id %}selected{% endif %}>
+                                    {{ cat.cat_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.category %}
+                            <div class="invalid-feedback">{{ errors.category }}</div>
+                        {% endif %}
+                        <div class="form-text">
+                            <a href="{% url 'create_category' %}" target="_blank">
+                                <i class="bi bi-plus-lg"></i> Add new category
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Date -->
+                    <div class="mb-3">
+                        <label for="expense_date" class="form-label fw-semibold">
+                            Date <span class="text-danger">*</span>
+                        </label>
+                        <input type="date"
+                               class="form-control {% if errors.expense_date %}is-invalid{% endif %}"
+                               id="expense_date"
+                               name="expense_date"
+                               value="{{ expense.expense_date|date:'Y-m-d' }}">
+                        {% if errors.expense_date %}
+                            <div class="invalid-feedback">{{ errors.expense_date }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Note -->
+                    <div class="mb-4">
+                        <label for="note" class="form-label fw-semibold">
+                            Note
+                            <span class="text-muted fw-normal small">(optional)</span>
+                        </label>
+                        <input type="text"
+                               class="form-control {% if errors.note %}is-invalid{% endif %}"
+                               id="note"
+                               name="note"
+                               value="{{ expense.note|default:'' }}"
+                               placeholder="e.g. Grocery shopping, Coffee with team">
+                        {% if errors.note %}
+                            <div class="invalid-feedback">{{ errors.note }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Save Changes
+                        </button>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-5">
+
+        <!-- Current Values -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Current Values
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Amount</span>
+                    <span class="fw-semibold text-danger">
+                        ${{ expense.expense_amount|floatformat:2 }}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Category</span>
+                    <span class="fw-semibold">
+                        {{ expense.category.cat_name|default:"—" }}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Date</span>
+                    <span class="fw-semibold">
+                        {{ expense.expense_date|date:"M d, Y" }}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted">Note</span>
+                    <span class="fw-semibold">{{ expense.note|default:"—" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="card border-danger">
+            <div class="card-header text-danger">
+                <i class="bi bi-exclamation-triangle"></i> Danger Zone
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    This will permanently delete this expense and cannot be undone.
+                </p>
+                <form method="post"
+                      action="{% url 'delete_expense' expense.id %}"
+                      onsubmit="return confirm('Delete this expense of ${{ expense.expense_amount }}? This cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-trash"></i> Delete This Expense
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Incomes{% endblock %}
+{% block active_income_list %}active{% endblock %}
+
+{% block main_content %}
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-1"><i class="bi bi-cash-stack"></i> Incomes</h4>
+        <p class="mb-0 opacity-75">Track all your income sources</p>
+    </div>
+    <a href="{% url 'create_income' %}" class="btn btn-light fw-semibold">
+        <i class="bi bi-plus-lg"></i> Add New Income
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card border-0" style="border-left: 4px solid #667eea !important;">
+            <div class="card-body py-3 text-center">
+                <div class="fw-bold fs-4" style="color:#667eea;">{{ income_records|length }}</div>
+                <div class="text-muted small">Total Records</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0" style="border-left: 4px solid #27ae60 !important;">
+            <div class="card-body py-3 text-center">
+                <div class="fw-bold fs-4 text-success">${{ total_income|floatformat:2 }}</div>
+                <div class="text-muted small">Total Income</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0" style="border-left: 4px solid #f39c12 !important;">
+            <div class="card-body py-3 text-center">
+                <div class="fw-bold fs-4 text-warning">${{ avg_income|floatformat:2 }}</div>
+                <div class="text-muted small">Average per Entry</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Date Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'income_list' %}" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">From</label>
+                <input type="date" name="start_date" class="form-control form-control-sm"
+                       value="{{ start_date|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">To</label>
+                <input type="date" name="end_date" class="form-control form-control-sm"
+                       value="{{ end_date|default:'' }}">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+                <a href="{% url 'income_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="bi bi-x-lg"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Incomes Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-table"></i> Incomes Table</span>
+        <span class="text-muted small">
+            {{ income_records|length }} record{{ income_records|length|pluralize }}
+        </span>
+    </div>
+
+    {% if income_records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Income Amount</th>
+                        <th>Month</th>
+                        <th class="text-center">Show Expenses For This Month</th>
+                        <th class="text-center">Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in income_records %}
+                        <tr>
+                            <td class="text-muted small">{{ forloop.counter }}</td>
+
+                            <td class="fw-bold text-success">
+                                ${{ item.income_amount|floatformat:2 }}
+                            </td>
+
+                            <td class="text-muted">
+                                <i class="bi bi-calendar3"></i>
+                                {{ item.income_date|date:"F Y" }}
+                            </td>
+
+                            <td class="text-center">
+                                <a href="{% url 'income_expenses' item.id %}"
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> Show Expenses
+                                </a>
+                            </td>
+
+                            <td class="text-center">
+                                <form method="post"
+                                      action="{% url 'delete_income' item.id %}"
+                                      onsubmit="return confirm('Delete income of ${{ item.income_amount }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="3" class="fw-bold text-end pe-3">Total:</td>
+                        <td colspan="2" class="fw-bold text-success">
+                            ${{ total_income|floatformat:2 }}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+    {% else %}
+        <div class="card-body text-center py-5">
+            <i class="bi bi-cash-stack" style="font-size:3.5rem; color:#dee2e6;"></i>
+            <h5 class="mt-3 text-muted">No income records found</h5>
+            <p class="text-muted mb-4">
+                {% if start_date or end_date %}
+                    No income matches your filters.
+                    <a href="{% url 'income_list' %}">Clear filters</a>
+                {% else %}
+                    Start by recording your first income entry.
+                {% endif %}
+            </p>
+            <a href="{% url 'create_income' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Add New Income
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Categories{% endblock %}
+{% block active_category_list %}active{% endblock %}
+
+{% block main_content %}
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-1"><i class="bi bi-tags"></i> Categories</h4>
+        <p class="mb-0 opacity-75">Manage your expense categories</p>
+    </div>
+    <a href="{% url 'create_category' %}" class="btn btn-light fw-semibold">
+        <i class="bi bi-plus-lg"></i> Add Category
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card text-center border-0" style="border-left: 4px solid #667eea !important;">
+            <div class="card-body py-3">
+                <div class="fw-bold fs-4" style="color: #667eea;">{{ categories|length }}</div>
+                <div class="text-muted small">Total Categories</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card text-center border-0" style="border-left: 4px solid #27ae60 !important;">
+            <div class="card-body py-3">
+                <div class="fw-bold fs-4 text-success">{{ total_expenses_count }}</div>
+                <div class="text-muted small">Total Expenses</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card text-center border-0" style="border-left: 4px solid #f39c12 !important;">
+            <div class="card-body py-3">
+                <div class="fw-bold fs-4 text-warning">${{ total_spent|floatformat:2 }}</div>
+                <div class="text-muted small">Total Spent</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-table"></i> All Categories</span>
+        <span class="text-muted small">{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}</span>
+    </div>
+
+    {% if categories %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Category Name</th>
+                        <th>Description</th>
+                        <th class="text-center">Expenses</th>
+                        <th class="text-center">Total Spent</th>
+                        <th>Created</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                        <tr>
+                            <td class="text-muted small">{{ forloop.counter }}</td>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="
+                                        width: 32px; height: 32px;
+                                        border-radius: 8px;
+                                        background: linear-gradient(135deg, #667eea, #764ba2);
+                                        display: flex; align-items: center; justify-content: center;
+                                    ">
+                                        <i class="bi bi-tag-fill text-white" style="font-size: 13px;"></i>
+                                    </div>
+                                    <span class="fw-semibold">{{ category.cat_name }}</span>
+                                </div>
+                            </td>
+
+                            <td class="text-muted small">
+                                {{ category.description|default:"—"|truncatewords:8 }}
+                            </td>
+
+                            <td class="text-center">
+                                <span class="badge rounded-pill bg-light text-dark border">
+                                    {{ category.get_expense_count }}
+                                </span>
+                            </td>
+
+                            <td class="text-center fw-semibold text-danger">
+                                ${{ category.get_category_total|floatformat:2 }}
+                            </td>
+
+                            <td class="text-muted small">
+                                {{ category.created_at|date:"M d, Y" }}
+                            </td>
+
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="{% url 'edit_category' category.id %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <form method="post"
+                                          action="{% url 'delete_category' category.id %}"
+                                          onsubmit="return confirm('Delete \'{{ category.cat_name }}\'? This cannot be undone.');">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Delete">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="card-body text-center py-5">
+            <i class="bi bi-tags" style="font-size: 3.5rem; color: #dee2e6;"></i>
+            <h5 class="mt-3 text-muted">No categories yet</h5>
+            <p class="text-muted mb-4">Create your first category to start organizing your expenses</p>
+            <a href="{% url 'create_category' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Add First Category
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

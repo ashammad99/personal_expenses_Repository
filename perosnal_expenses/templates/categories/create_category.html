@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Category - ExpenseTracker{% endblock %}
+
+{% block main_content  %}
+<div class="page-header">
+    <div class="container-fluid">
+        <h1><i class="bi bi-tag-fill"></i> Create New Category</h1>
+        <p>Add a new expense category to organize your spending</p>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-plus-circle"></i> New Category Form
+                </div>
+                <div class="card-body">
+                    {% if errors %}
+                        {% for field, error_msg in errors.items %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i> 
+                                <strong>{{ field|title }}:</strong> {{ error_msg }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    <form method="post" action="{% url 'create_category' %}" class="needs-validation">
+                        {% csrf_token %}
+
+                        <!-- Category Name -->
+                        <div class="mb-3">
+                            <label for="cat_name" class="form-label">
+                                <i class="bi bi-type"></i> Category Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control {% if errors.cat_name %}is-invalid{% endif %}" 
+                                   id="cat_name" 
+                                   name="cat_name" 
+                                   placeholder="e.g., Groceries, Coffee, Gas"
+                                   maxlength="100"
+                                   required>
+                            <small class="form-text text-muted d-block mt-1">
+                                <i class="bi bi-info-circle"></i> Examples: Groceries, Coffee, Gas, Entertainment
+                            </small>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-chat-left-dots"></i> Description
+                            </label>
+                            <textarea class="form-control {% if errors.description %}is-invalid{% endif %}" 
+                                      id="description" 
+                                      name="description" 
+                                      placeholder="Add notes about this category (optional)"
+                                      rows="3"
+                                      maxlength="500"></textarea>
+                            <small class="form-text text-muted d-block mt-1">
+                                Add optional notes about this category
+                            </small>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Create Category
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

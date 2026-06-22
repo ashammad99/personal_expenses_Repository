@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Expense Report{% endblock %}
+{% block active_category_totals %}active{% endblock %}
+
+{% block main_content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <h4 class="mb-1"><i class="bi bi-pie-chart"></i> Expenses Total by Category</h4>
+    <p class="mb-0 opacity-75">{{ today|date:"F Y" }} breakdown</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card border-0 text-center" style="border-left: 4px solid #667eea !important;">
+            <div class="card-body py-3">
+                <div class="fw-bold fs-4" style="color:#667eea;">{{ data|length }}</div>
+                <div class="text-muted small">Categories</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 text-center" style="border-left: 4px solid #e74c3c !important;">
+            <div class="card-body py-3">
+                <div class="fw-bold fs-4 text-danger">${{ grand_total|floatformat:2 }}</div>
+                <div class="text-muted small">Total Spent</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 text-center" style="border-left: 4px solid #27ae60 !important;">
+            <div class="card-body py-3">
+                <div class="fw-bold fs-4 text-success">{{ today|date:"F Y" }}</div>
+                <div class="text-muted small">Period</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Totals Table
+     Laravel: @forelse($data as $item) / $item['category'] / $item['total'] -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-table"></i> Category Breakdown
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover text-center align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Category</th>
+                    <th>Total</th>
+                    <th>% of Spending</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data %}
+                    <tr>
+                        <td class="text-start">
+                            <span class="badge rounded-pill"
+                                  style="background:#f0f0ff; color:#667eea; font-size:13px;">
+                                <i class="bi bi-tag-fill"></i>
+                                {{ item.category }}
+                            </span>
+                        </td>
+                        <td class="fw-semibold text-danger">
+                            ${{ item.total|floatformat:2 }}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center justify-content-center gap-2">
+                                <div class="progress flex-grow-1" style="height:6px; max-width:120px;">
+                                    <div class="progress-bar bg-primary"
+                                         style="width:{{ item.percentage }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ item.percentage }}%</small>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted py-4">
+                            No expenses found this month.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+            {% if data %}
+                <tfoot class="table-light">
+                    <tr>
+                        <td class="fw-bold text-end">Total:</td>
+                        <td class="fw-bold text-danger">${{ grand_total|floatformat:2 }}</td>
+                        <td class="fw-bold">100%</td>
+                    </tr>
+                </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+
+{% endblock %}

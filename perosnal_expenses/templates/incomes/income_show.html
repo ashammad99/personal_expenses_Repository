@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Incomes{% endblock %}
+{% block active_income_list %}active{% endblock %}
+
+{% block main_content %}
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-1"><i class="bi bi-eye"></i> Income for This Month</h4>
+        <p class="mb-0 opacity-75">Current month income overview</p>
+    </div>
+    <a href="{% url 'income_list' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Back to Incomes
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card text-center">
+            <div class="card-body py-5">
+
+                {% if income %}
+                    <i class="bi bi-cash-stack text-success" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3 text-muted">
+                        Income for {{ income.income_date|date:"F Y" }}
+                    </h5>
+                    <!-- Laravel: yellow highlight span preserved -->
+                    <div class="mt-4">
+                        <span style="background-color: #facc15; padding: 12px 24px;
+                                     border-radius: 8px; font-weight: bold;
+                                     font-size: 28px; display: inline-block;">
+                            ${{ income.income_amount|floatformat:2 }}
+                        </span>
+                    </div>
+                    <div class="mt-4">
+                        <a href="{% url 'income_expenses' income.id %}"
+                           class="btn btn-outline-info me-2">
+                            <i class="bi bi-eye"></i> View Expenses
+                        </a>
+                        <a href="{% url 'income_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-list-ul"></i> All Incomes
+                        </a>
+                    </div>
+
+                {% else %}
+                    <!-- Laravel: @else branch preserved -->
+                    <i class="bi bi-exclamation-circle text-warning" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3 text-muted">No income recorded for this month.</h5>
+                    <p class="text-muted mb-4">Would you like to add one now?</p>
+                    <a href="{% url 'create_income' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg"></i> Enter the Income Now
+                    </a>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
